@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Well-versed: taller poético</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Karla:wght@400;600&display=swap">
+<style>
+:root{--bg:#e6ecee;--ink:#14243a;--muted:#5a6b7d;--tile:#fffdf8;--tb:#b9c4cc;--line:#cfd9de;--accent:#1f6f6b;--ok:#2a7d46;--bad:#a33b2e;--board:#f6f9fa;--cs:#1f6f6b;--cv:#b7791f;--ca:#7a4fa3;--cf:#8896a3;--cj:#c0457a;--cp:#2f6fb0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a26;--ink:#e8edf2;--muted:#9fb0c0;--tile:#efe9db;--tb:#6d7d8c;--line:#2b3b4b;--accent:#5cc2b9;--ok:#6fcf8f;--bad:#f08a7c;--board:#162434}}
+:root[data-theme="dark"]{--bg:#0f1a26;--ink:#e8edf2;--muted:#9fb0c0;--tile:#efe9db;--tb:#6d7d8c;--line:#2b3b4b;--accent:#5cc2b9;--ok:#6fcf8f;--bad:#f08a7c;--board:#162434}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Karla,system-ui,sans-serif;line-height:1.5}
+main{max-width:780px;margin:0 auto;padding:24px 16px 48px}
+h1{font-family:Spectral,Georgia,serif;font-weight:600;font-size:clamp(1.9rem,6vw,2.8rem);margin:0 0 14px;letter-spacing:-.01em}
+h2{font-family:Spectral,Georgia,serif;font-weight:600;font-size:1.5rem;margin:18px 0 4px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.nav button{border-radius:20px;padding:6px 14px}
+.nav button.cur{background:var(--accent);color:var(--bg)}
+.nav button.done::after{content:" ✓"}
+.nav button:disabled{opacity:.4;cursor:not-allowed}
+.mod{margin:0 0 4px;font-weight:600;color:var(--accent)}.sub{margin:0 0 14px;color:var(--muted);max-width:62ch}
+.board{background:var(--board);border:1px solid var(--line);border-radius:6px;padding:16px}
+.verse{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.verse:last-child{border-bottom:0}
+.verse.active .slot{outline:2px solid var(--accent);outline-offset:2px}
+.slot{flex:1;min-height:50px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border-radius:4px;cursor:pointer}
+.ph{color:var(--muted);font-style:italic;font-family:Spectral,serif}
+.count{width:64px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.count.ok{color:var(--ok)}.count.over{color:var(--bad)}
+.tile{font-family:Spectral,Georgia,serif;font-size:1.1rem;background:var(--tile);color:#14243a;border:1px solid var(--tb);border-bottom:4px solid var(--cf);border-radius:3px;padding:4px 10px;cursor:pointer}
+.tile.s{border-bottom-color:var(--cs)}.tile.v{border-bottom-color:var(--cv)}.tile.a{border-bottom-color:var(--ca)}.tile.j{border-bottom-color:var(--cj)}.tile.p{border-bottom-color:var(--cp)}
+.tile small{font-family:Karla,sans-serif;font-size:.65rem;margin-left:4px;color:#5a6b7d}
+.nosyl .tile small{display:none}
+.tile.used{opacity:.3;pointer-events:none}
+.tile:hover{transform:translateY(-2px)}
+.bank{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.legend{font-size:.85rem;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:4px;margin:0 4px 2px 10px}
+button{font:inherit;font-weight:600;padding:8px 14px;border-radius:4px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--bg)}
+button:focus-visible,.tile:focus-visible,.slot:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],textarea{font:inherit;font-family:Spectral,serif;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--board);color:var(--ink);margin-bottom:10px}
+textarea{min-height:170px;font-size:1.1rem;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+label{color:var(--muted);font-size:.95rem}
+.check{list-style:none;padding:0;margin:14px 0 0}
+.check li{padding:2px 0;color:var(--muted)}
+.check li.ok{color:var(--ok);font-weight:600}
+.check li::before{content:"○ "}.check li.ok::before{content:"✓ "}
+.win{margin-top:16px;border:2px solid var(--ok);border-radius:6px;padding:14px 16px}
+.poem{white-space:pre-line;font-family:Spectral,serif;font-style:italic;font-size:1.25rem;margin:6px 0 12px}
+.glyphs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.glyph{font-size:2rem;line-height:1;padding:10px 12px;background:var(--tile);border:2px solid var(--tb);border-radius:6px;cursor:pointer}
+.glyph.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.glyph small{display:block;font:600 .7rem Karla,sans-serif;color:#5a6b7d;margin-top:4px}
+.picked{font-size:2.2rem;min-height:56px;letter-spacing:.2em}
+.foot{margin-top:30px;font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Well-versed: taller poético</h1>
+<div class="nav" id="nav"></div>
+<div id="app"></div>
+<div class="foot"><p>Vocabulario y gramática basados en <em>Semillas: Elementary Spanish I</em> (Olivares, jones, Klevar y Zimotti), CC BY 4.0, módulos 1 a 4.</p><label><input type="checkbox" id="teacher"> Modo docente: abrir todos los niveles</label> · <button id="reset" style="padding:2px 8px;font-size:.8rem">Reiniciar progreso</button></div>
+</main>
+<script>
+function parse(o){var r=[];for(var c in o)o[c].split(" ").forEach(function(p){var a=p.split(":");r.push({w:a[0],n:+a[1],c:c})});return r}
+function flat(L){return[].concat.apply([],L)}
+function has(L,c){return flat(L).some(function(x){return x.c===c})}
+var endV=/[aeiouáéíóú]$/i,startV=/^h?[aeiouáéíóú]/i;
+function merges(l){var m=0;l.forEach(function(x,i){var p=l[i-1];if(p&&(endV.test(p.w)||p.w==="y")&&startV.test(x.w))m++});return m}
+function syl(l){return l.reduce(function(t,x){return t+x.n},0)-merges(l)}
+function haiku(extra){return [5,7,5].map(function(n,i){return{t:"Verso "+(i+1)+": "+n+" sílabas",f:function(L){return syl(L[i])===n}}}).concat(extra||[])}
+function inSet(L,a){return flat(L).some(function(x){return a.indexOf(x.w)>-1})}
+var ESTAR=["está","están","hay","estoy","estás"],TENER=["tengo","tienes","tiene","tenemos","tienen"],ERIR=["come","bebe","lee","escribe","vive","abre","corre","aprende","comparte","sube","ve"];
+var LV={
+"1":{t:"Frigopoesía libre (Nivel 1)",mod:"Módulo 1: Todo sobre mí",intro:"Escribe un poema de 3 versos con las palabras del banco. ¡Crea con libertad! No hay límite de palabras por verso.",lim:null,showSyl:false,
+ bank:parse({s:"nombre:2 apellido:4 profesora:4 estudiante:4 médica:3 ingeniera:4 artista:3 música:3 historia:3 español:3 inglés:2 clase:2 carrera:3 amiga:3 número:3 teléfono:4 cumpleaños:4 día:2 año:2 mes:1 verano:3 invierno:3 otoño:3 primavera:4 lunes:2 sábado:3 domingo:3 enero:3 abril:2 mayo:2 octubre:3 hola:2 adiós:2 gracias:2",v:"soy:1 eres:2 es:1 somos:2 son:1 estoy:2 canto:2 canta:2 baila:2 bailo:2 estudio:3 estudia:3 trabajo:3 trabaja:3 hablo:2 habla:2 nada:2 pinta:2 dibuja:3 escucha:3 mira:2 camina:3 descansa:3 ayuda:3 enseña:3 practica:3 limpia:2",a:"divertida:4 interesante:5 fácil:2 difícil:3 aburrida:4 favorita:4 estresante:4 feliz:2",f:"yo:1 tú:1 él:1 ella:2 y:1 de:1 en:1 mi:1 tu:1 me:1 con:1 no:1 sí:1 ya:1 hoy:1 bien:1 mal:1 mucho:2 siempre:2 nunca:2 también:2 por:1 favor:2 qué:1 cómo:2 dónde:2"}),
+ rules:[{t:"Usa un sustantivo",f:function(L){return has(L,"s")}},{t:"Usa un verbo",f:function(L){return has(L,"v")}},{t:"Usa un adjetivo",f:function(L){return has(L,"a")}},{t:"Escribe al menos 8 palabras",f:function(L){return flat(L).length>=8}}]},
+"2":{t:"Haiku (Nivel 2)",mod:"Módulo 2: Todo sobre mi vivienda",intro:"Forma un haiku de 5-7-5 sílabas. Cuenta las sílabas de cada palabra y une con sinalefa las vocales que se encuentran entre palabras. Ejemplo: «la luna ya amanece» = la-lu-na-yaa-ma-ne-ce = 7 sílabas, porque «ya» y «amanece» se juntan en una.",lim:[5,7,5],showSyl:true,
+ bank:parse({s:"casa:2 cuarto:2 cocina:3 sala:2 baño:2 cama:2 mesa:2 silla:2 sofá:2 lámpara:3 ventana:3 puerta:2 espejo:3 escritorio:4 alfombra:3 escaleras:4 jardín:2 calle:2 barrio:2 parque:2 plaza:2 museo:3 cine:2 playa:2 tienda:2 biblioteca:4 mercado:3 iglesia:3 ciudad:2 centro:2 edificio:4 luz:1 libro:2 norte:2 sur:1 mar:1",v:"está:2 están:2 hay:1 voy:1 vas:1 va:1 vamos:2 camino:3 camina:3 vivo:2 vive:2 visito:3 visita:3 busca:2 prepara:3 descansa:3 limpia:2 mira:2 canta:2",a:"grande:2 pequeña:3 bonita:3 nueva:2 antigua:3 moderna:3 tranquila:3 ruidosa:3 cómoda:3 cara:2 barata:3 ordenada:4 famosa:3 histórica:4 azul:2 verde:2 blanco:2 negro:2 rojo:2 amarillo:4 gris:1 morado:3 rosado:3",p:"cerca:2 lejos:2 entre:2 sobre:2 detrás:2 delante:3 debajo:3 encima:3 dentro:2 fuera:2 lado:2 al:1 hacia:2",f:"el:1 la:1 un:1 una:2 y:1 en:1 de:1 a:1 mi:1 su:1 muy:1 no:1 ya:1 pero:2 aquí:2 allí:2 donde:2 también:2"}),
+ rules:haiku([{t:"Incluye una preposición de lugar (color azul)",f:function(L){return has(L,"p")}},{t:"Incluye está, están o hay",f:function(L){return inSet(L,ESTAR)}}])},
+"3":{t:"Haiku (Nivel 3)",mod:"Módulo 3: Todo sobre mi familia",intro:"Otro haiku 5-7-5, ahora con la familia, la descripción, la ropa y el tiempo, y con retos de gramática. Recuerda la sinalefa: «la luna ya amanece» = 7 sílabas.",lim:[5,7,5],showSyl:false,
+ bank:parse({s:"madre:2 padre:2 abuela:3 hermana:3 hija:2 prima:2 tía:2 tío:2 amiga:3 perro:2 gato:2 familia:3 pelo:2 ojos:2 mano:2 cara:2 boca:2 corazón:3 camisa:3 vestido:3 zapatos:3 sombrero:3 chaqueta:3 abrigo:3 bufanda:3 botas:2 sol:1 lluvia:2 viento:2 nieve:2 tarde:2 mañana:3 noche:2 hora:2 tiempo:2 invierno:3 fiesta:2 boda:2",v:"tengo:2 tienes:2 tiene:2 tenemos:3 come:2 bebe:2 lee:2 escribe:3 vive:2 abre:2 corre:2 aprende:3 comparte:3 ve:1 sube:2 llueve:2 nieva:2 lleva:2 hace:2 es:1",a:"alta:2 baja:2 joven:2 mayor:2 menor:2 rubia:2 morena:3 delgada:3 fuerte:2 guapa:2 simpática:4 cariñosa:4 trabajadora:5 inteligente:5 optimista:4 soltera:3 perezosa:4 seria:2 frío:2",f:"el:1 la:1 un:1 una:2 y:1 de:1 en:1 mi:1 su:1 muy:1 hoy:1 cuando:2 que:1 con:1 no:1 también:2 mientras:2"}),
+ rules:haiku([{t:"Incluye una forma de tener (tengo, tiene…)",f:function(L){return inSet(L,TENER)}},{t:"Incluye un verbo en -er o -ir",f:function(L){return inSet(L,ERIR)}}])},
+"4":{t:"Jeroglíficos (Nivel 4)",mod:"Módulo 4: Todo sobre mis gustos",intro:"Este poema está escrito en jeroglíficos. Tradúcelo a palabras: escribe en español, con tus propias palabras, lo que cuenta cada verso. No hay una única traducción posible. Usa gustar o un verbo como gustar y ponle un título."}
+};
+var ORDER=["1","2","3","4"];
+var GL=[["✈️","avión"],["🧳","maleta"],["🏕️","carpa"],["🏔️","montaña"],["🏰","castillo"],["🚆","tren"],["📸","fotos"],["⛷️","esquiar"],["🍲","sopa"],["🍦","helado"],["😊","contenta"],["😢","triste"],["😠","enojada"],["😰","nerviosa"],["🌲","bosque"],["🏜️","desierto"]];
+var S={cur:"1",done:[],poems:{},teacher:false,mag:{},title:{},hi:{p:0,lines:["","","",""],title:"",hint:false},uid:0};
+try{var sv=JSON.parse(localStorage.getItem("taller-poetico")||"null");if(sv){S.done=sv.done||[];S.poems=sv.poems||{}}}catch(e){}
+function save(){try{localStorage.setItem("taller-poetico",JSON.stringify({done:S.done,poems:S.poems}))}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function mag(k){if(!S.mag[k]){S.mag[k]={bank:shuffle(LV[k].bank).map(function(x){return{id:++S.uid,w:x.w,n:x.n,c:x.c}}),lines:[[],[],[]],active:0}}return S.mag[k]}
+function unlocked(k){if(S.teacher)return true;var i=ORDER.indexOf(k);return i===0||S.done.indexOf(ORDER[i-1])>-1}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function tile(x,act){return '<button class="tile '+x.c+'" data-act="'+act+'" data-id="'+x.id+'">'+x.w+'<small>'+x.n+'</small></button>'}
+function poemText(k){var m=mag(k),t=(S.title[k]||"").trim();return(t?t+"\n\n":"")+m.lines.map(function(l){return l.map(function(x){return x.w}).join(" ")}).join("\n")}
+function finish(k,text){if(S.done.indexOf(k)<0)S.done.push(k);S.poems[k]=text;save()}
+function nextKey(k){return ORDER[ORDER.indexOf(k)+1]}
+function winBox(k,text){var nk=nextKey(k);return '<div class="win"><strong>¡Nivel superado!</strong><div class="poem">'+esc(text)+'</div>'+(nk?'<button class="main" data-act="go" data-k="'+nk+'">Siguiente nivel</button>':anthology())+'</div>'}
+function anthology(){var s='<strong>Tu antología</strong>';ORDER.slice(0,3).forEach(function(k){if(S.poems[k])s+='<div class="poem">'+esc(S.poems[k])+'</div>'});return s+'<button class="main" data-act="copyall">Copiar antología</button>'}
+function renderNav(){document.getElementById("nav").innerHTML=ORDER.map(function(k){return '<button data-act="go" data-k="'+k+'" class="'+(k===S.cur?"cur ":"")+(S.done.indexOf(k)>-1?"done":"")+'"'+(unlocked(k)?"":" disabled")+'>'+({"1":"1 Frigopoesía","2":"2 Haiku","3":"3 Haiku","4":"4 Jeroglíficos"})[k]+'</button>'}).join("")}
+function render(){
+ renderNav();var k=S.cur,L=LV[k],A=document.getElementById("app");
+ if(k==="4"){renderL3(A);return}
+ var m=mag(k),used=flat(m.lines),res=L.rules.map(function(r){return r.f(m.lines)}),ok=res.every(Boolean);
+ var h='<h2>'+L.t+'</h2><p class="mod">'+L.mod+'</p><p class="sub">'+L.intro+'</p><div class="board '+(L.showSyl?"":"nosyl")+'"><input type="text" id="title" placeholder="Título (opcional)" value="'+esc(S.title[k]||"")+'" aria-label="Título">';
+ m.lines.forEach(function(l,i){
+  var n=L.lim?syl(l):l.length,lab=L.lim?n+" / "+L.lim[i]:l.length+" pal.",cl=L.lim?(n===L.lim[i]?"ok":n>L.lim[i]?"over":""):"";
+  h+='<div class="verse'+(i===m.active?" active":"")+'"><div class="slot" tabindex="0" data-act="line" data-i="'+i+'" aria-label="Verso '+(i+1)+'">'+(l.length?l.map(function(x){return tile(x,"rem")}).join(""):'<span class="ph">'+(L.lim?"verso de "+L.lim[i]+" sílabas":"verso "+(i+1))+'</span>')+'</div><div class="count '+cl+'">'+lab+(cl==="ok"?" ✓":"")+'</div></div>';
+ });
+ h+='</div><div class="legend">Colores:<i style="background:var(--cs)"></i>sustantivo<i style="background:var(--cv)"></i>verbo<i style="background:var(--ca)"></i>adjetivo<i style="background:var(--cp)"></i>preposición<i style="background:var(--cf)"></i>enlace</div>';
+ h+='<div class="bank '+(L.showSyl?"":"nosyl")+'">'+m.bank.map(function(x){return tile(x,"add").replace('class="tile ','class="tile '+(used.indexOf(x)>-1?"used ":""))}).join("")+'</div>';
+ h+='<div class="bar"><button data-act="clear">Vaciar versos</button><button data-act="mix">Reordenar palabras</button>'+(L.lim?'<label><input type="checkbox" id="syl"'+(L.showSyl?" checked":"")+'> Mostrar sílabas</label>':'')+'</div>';
+ h+='<ul class="check">'+L.rules.map(function(r,i){return '<li class="'+(res[i]?"ok":"")+'">'+r.t+'</li>'}).join("")+'</ul>';
+ if(ok){var t=poemText(k);finish(k,t);h+=winBox(k,t)}
+ A.innerHTML=h;
+ var ti=document.getElementById("title");if(ti)ti.oninput=function(){S.title[k]=ti.value};
+ var sy=document.getElementById("syl");if(sy)sy.onchange=function(){L.showSyl=sy.checked;render()};
+}
+var POEMS=[
+{l:[["❤️","✈️","🏔️"],["🏕️","🌲","📸"],["🍲","🍦","😊"],["😢","🧳","🚆"]]},
+{l:[["😰","✈️","🧳"],["🏜️","☀️","😠"],["⛷️","🏔️","❤️"],["🍦","😊"]]},
+{l:[["🏰","📸","❤️"],["🚆","🌲","😊"],["🏕️","🍲","🍦"],["😢","🧳","✈️"]]}
+];
+var GLOSS={"❤️":"me gusta, me encanta","✈️":"avión, viajar","🏔️":"montaña","🏕️":"carpa, ir de camping","🌲":"bosque","📸":"fotos","🍲":"sopa","🍦":"helado","😊":"contenta, feliz","😢":"triste","🧳":"maleta","🚆":"tren","😰":"nerviosa","🏜️":"desierto","☀️":"sol","😠":"enojada","⛷️":"esquiar","🏰":"castillo"};
+var GUSTA=/\b(gusta|gustan|encanta|encantan|fascina|fascinan|interesa|interesan|molesta|molestan)\b/i;
+function wc(x){return x.trim()?x.trim().split(/\s+/).length:0}
+function l3rules(){var H=S.hi;return[{t:"Traduce los 4 versos (al menos 3 palabras en cada uno)",ok:H.lines.every(function(x){return wc(x)>=3})},{t:"Usa gustar o un verbo como gustar (me gusta, me encanta…)",ok:GUSTA.test(H.lines.join(" "))},{t:"Ponle un título",ok:H.title.trim().length>0}]}
+function renderChecks(){var r=l3rules(),ok=r.every(function(x){return x.ok});
+ document.getElementById("chk").innerHTML=r.map(function(x){return '<li class="'+(x.ok?"ok":"")+'">'+x.t+'</li>'}).join("");
+ var w=document.getElementById("win");
+ if(ok){var t=S.hi.title.trim()+"\n\n"+S.hi.lines.map(function(x){return x.trim()}).join("\n");finish("4",t);w.innerHTML=winBox("4",t)}else w.innerHTML=""}
+function renderL3(A){var H=S.hi,L=LV["4"],P=POEMS[H.p];
+ var h='<h2>'+L.t+'</h2><p class="mod">'+L.mod+'</p><p class="sub">'+L.intro+'</p><div class="board">';
+ P.l.forEach(function(g,i){
+  h+='<div class="verse"><div style="flex:0 0 210px;font-size:2.1rem;line-height:1.2">'+g.map(function(e){return '<span style="display:inline-block;text-align:center;margin-right:8px">'+e+(H.hint?'<small style="display:block;font:600 .65rem Karla,sans-serif;color:var(--muted)">'+GLOSS[e]+'</small>':'')+'</span>'}).join("")+'</div><input type="text" class="tl" data-i="'+i+'" style="margin:0;flex:1" value="'+esc(H.lines[i])+'" placeholder="Traduce el verso '+(i+1)+'" aria-label="Traducción del verso '+(i+1)+'"></div>'});
+ h+='<input type="text" id="t3" style="margin:12px 0 0" placeholder="Título de tu poema" value="'+esc(H.title)+'" aria-label="Título"></div><div class="bar"><button data-act="otro">Otro poema</button><label><input type="checkbox" id="hint"'+(H.hint?" checked":"")+'> Ver pista (palabras)</label></div><ul class="check" id="chk"></ul><div id="win"></div>';
+ A.innerHTML=h;
+ document.getElementById("hint").onchange=function(e){H.hint=e.target.checked;render()};
+ document.getElementById("t3").oninput=function(e){H.title=e.target.value;renderChecks()};
+ Array.prototype.forEach.call(document.querySelectorAll(".tl"),function(inp){inp.oninput=function(){H.lines[+inp.dataset.i]=inp.value;renderChecks()}});
+ renderChecks()}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,k=S.cur;
+ if(a==="go"){if(unlocked(b.dataset.k)){S.cur=b.dataset.k;render();window.scrollTo(0,0)}return}
+ if(a==="otro"){S.hi.p=(S.hi.p+1)%POEMS.length;S.hi.lines=["","","",""];S.hi.title="";render();return}
+ if(a==="copyall"){var t=ORDER.slice(0,4).map(function(k){return S.poems[k]}).filter(Boolean).join("\n\n———\n\n");try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copiado ✓"})}catch(er){b.textContent="No se pudo copiar"}return}
+ var m=mag(k);
+ if(a==="line"){m.active=+b.dataset.i}
+ if(a==="add"){var w=m.bank.filter(function(x){return x.id==b.dataset.id})[0],l=m.lines[m.active],lim=LV[k].lim;
+  if(lim&&syl(l.concat([w]))>lim[m.active]+3)return;
+  l.push(w);if(lim&&syl(l)>=lim[m.active]&&m.active<2)m.active++}
+ if(a==="rem"){m.lines.forEach(function(l,i){var j=l.map(function(x){return x.id}).indexOf(+b.dataset.id);if(j>-1){l.splice(j,1);m.active=i}})}
+ if(a==="clear"){m.lines=[[],[],[]];m.active=0}
+ if(a==="mix"){m.bank=shuffle(m.bank)}
+ render();
+});
+document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("slot")){e.preventDefault();e.target.click()}});
+document.getElementById("teacher").onchange=function(e){S.teacher=e.target.checked;render()};
+document.getElementById("reset").onclick=function(){S.done=[];S.poems={};S.mag={};S.title={};S.hi={p:0,lines:["","","",""],title:"",hint:false};S.cur="1";save();render()};
+render();
+</script>
+</body>
+</html>
